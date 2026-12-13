@@ -5,7 +5,7 @@
 # このステージでビルド・発行を行い、成果物だけを次のステージに引き渡します。
 # SDK イメージはビルドにしか使わないので、最終イメージには含まれません。
 # ─────────────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 
 WORKDIR /app
 
@@ -30,7 +30,7 @@ RUN dotnet publish ./src/NotionMarkdownConverter.csproj -c Release -o out --no-s
 # SDK（約800MB）ではなく runtime（約200MB）イメージを使います。
 # ビルド成果物だけをコピーするので、最終イメージが軽量になります。
 # ─────────────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/runtime:8.0
+FROM mcr.microsoft.com/dotnet/runtime:10.0
 
 # GitHub Actions のメタデータ
 # これらのラベルは GitHub Actions Marketplace に表示される情報です。
