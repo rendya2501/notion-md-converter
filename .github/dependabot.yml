@@ -1,0 +1,33 @@
+# 配置先: .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    groups:
+      # minor / patch は1本のPRにまとめる(major は個別に届く)
+      nuget-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # .NET を上げるまで Microsoft.Extensions の major 更新は止める
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types:
+          - "version-update:semver-major"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
