@@ -19,14 +19,16 @@ public class NotionClientWrapper(INotionClient _client) : INotionPageReader, INo
     /// <returns>公開待ちページのリスト</returns>
     public async Task<List<Page>> GetPagesForPublishingAsync(string databaseId)
     {
+        var dataSourceId = await ResolveDataSourceIdAsync(databaseId);
         var allPages = new List<Page>();
         var filter = new SelectFilter(NotionPagePropertyNames.PublicStatusName, PublicStatus.Queued.ToString());
         string? nextCursor = null;
 
         do
         {
-            var pagination = await _client.Databases.QueryAsync(databaseId, new DatabasesQueryParameters
+            var pagination = await _client.DataSources.QueryAsync(new QueryDataSourceRequest
             {
+                DataSourceId = dataSourceId,
                 Filter = filter,
                 StartCursor = nextCursor
             });
@@ -36,6 +38,28 @@ public class NotionClientWrapper(INotionClient _client) : INotionPageReader, INo
         } while (nextCursor != null);
 
         return allPages;
+    }
+
+    /// <summary>
+    /// データベースに紐づくデータソースのIDを取得します。
+    /// Notion API 2025-09-03 以降は、ページの検索をデータソース単位で行います。
+    /// </summary>
+    /// <param name="databaseId">NotionデータベースID</param>
+    /// <returns>データソースID</returns>
+    /// <exception cref="InvalidOperationException">データソースが1つではない場合にスローします。</exception>
+    private async Task<string> ResolveDataSourceIdAsync(string databaseId)
+    {
+        var database = await _client.Databases.RetrieveAsync(databaseId);
+        var dataSources = database.DataSources.ToList();
+
+        // どれを対象にすべきか判断できないため、複数ある場合は処理しません。
+        if (dataSources.Count != 1)
+        {
+            throw new InvalidOperationException(
+                $"データソースが1つのデータベースのみ対応しています。DatabaseId={databaseId}, 件数={dataSources.Count}");
+        }
+
+        return dataSources[0].DataSourceId;
     }
 
     /// <summary>
