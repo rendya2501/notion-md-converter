@@ -1,4 +1,3 @@
-# 配置先: .github/dependabot.yml
 version: 2
 updates:
   - package-ecosystem: "nuget"
@@ -19,6 +18,9 @@ updates:
       - dependency-name: "Microsoft.Extensions.*"
         update-types:
           - "version-update:semver-major"
+      # 5.0.0はアイコンを読み込めないので飛ばす
+      - dependency-name: "Notion.Net"
+        versions: ["5.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
