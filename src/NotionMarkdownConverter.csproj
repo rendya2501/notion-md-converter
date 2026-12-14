@@ -14,7 +14,7 @@
 	<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
-    <PackageReference Include="Notion.Net" Version="4.4.0" />
+    <PackageReference Include="Notion.Net" Version="5.0.0" />
     <PackageReference Include="Scriban" Version="7.6.1" />
   </ItemGroup>
 
