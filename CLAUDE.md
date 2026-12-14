@@ -16,15 +16,14 @@ Notion API → [Extract] → [Transform] → [Load] → Markdownファイル
 ## ディレクトリ構成
 
 ```txt
-notion-to-markdown-converter-playground/
+notion-md-converter/
 ├── src/                          # アプリケーション本体
 ├── tests/                        # テスト
 │   ├── Integration/              # 統合テスト（Notion APIを実際に叩く）
 │   └── Unit/                     # ユニットテスト
 ├── docs/
 │   └── structure.md              # アーキテクチャドキュメント
-├── action.yml                    # GitHub Actions定義（Docker使用）
-└── action.example.yml            # GitHub Actions定義（composite使用）
+└── action.yml                    # GitHub Actions定義（Docker使用）
 ```
 
 ## 開発コマンド
@@ -33,13 +32,12 @@ notion-to-markdown-converter-playground/
 # ビルド
 dotnet build ./src/NotionMarkdownConverter.csproj
 
-# テスト実行
-dotnet test
+# ユニットテスト実行
+dotnet test --filter "FullyQualifiedName~.Tests.Unit."
 
 # 統合テスト用シークレット設定
-cd tests
-dotnet user-secrets set "Notion:AuthToken" "secret_xxx"
-dotnet user-secrets set "Notion:DatabaseId" "xxx"
+dotnet user-secrets set "Notion:AuthToken" "secret_xxx" --project tests
+dotnet user-secrets set "Notion:DatabaseId" "xxx" --project tests
 ```
 
 ## アーキテクチャの注意点

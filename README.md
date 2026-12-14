@@ -56,8 +56,6 @@ NotionデータベースのページをMarkdownファイルとしてエクスポ
 | `Description` | テキスト       | 記事の説明文                                      |
 | `_SystemCrawledAt`   | 日時           | エクスポート日時（ツールが自動更新）              |
 
-![](https://private-user-images.githubusercontent.com/60930906/563999838-c50d592f-4440-4d70-80cc-73f5cf7d8db9.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NzM2NTEzNTQsIm5iZiI6MTc3MzY1MTA1NCwicGF0aCI6Ii82MDkzMDkwNi81NjM5OTk4MzgtYzUwZDU5MmYtNDQ0MC00ZDcwLTgwY2MtNzNmNWNmN2Q4ZGI5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjAzMTYlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYwMzE2VDA4NTA1NFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTUzMDZjYTZmNTU2MWNiMTY1YjczMjM0YjA3MzA3Y2NmNGZmZDkzNTAxZjQ3YTU0NTNhODcwNDliZTFmZWU2MjUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0In0.W7zvGrsHp241lbYtG_df0v-mkLML7IxaODxoIkHPAUM)
-
 ### 2. GitHub Secrets の設定
 
 リポジトリの Settings > Secrets and variables > Actions に以下を追加します。
@@ -75,18 +73,21 @@ name: Export Notion to Markdown
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 0 * * *'  # 毎日0時に実行
+    - cron: '0 0 * * *'  # 毎日9時（日本時間）に実行
+
+permissions:
+  contents: write  # エクスポート結果を push するために必要
 
 jobs:
   export:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Export Notion pages
         id: notion-export
-        uses: your-account/notion-to-markdown-converter-playground@main
+        uses: rendya2501/notion-md-converter@v1.0.0
         with:
           notion_auth_token: ${{ secrets.NOTION_AUTH_TOKEN }}
           notion_database_id: ${{ secrets.NOTION_DATABASE_ID }}
@@ -116,7 +117,7 @@ jobs:
 
 ```txt
 利用可能な変数:
-  publish  - 公開日時（DateTime型）
+  publish  - 公開日時（日付書式の指定が必須）
   title    - 記事タイトル
   slug     - スラグ（未設定時はtitleが使用される）
 
@@ -142,26 +143,26 @@ jobs:
 ### セットアップ
 
 ```bash
-git clone https://github.com/your-account/notion-to-markdown-converter-playground.git
-cd notion-to-markdown-converter-playground
-dotnet restore ./src/NotionMarkdownConverter.csproj
+git clone https://github.com/rendya2501/notion-md-converter.git
+cd notion-md-converter
+dotnet restore
 ```
 
-### テスト
+### ユニットテスト
 
 ```bash
-dotnet test
+dotnet test --filter "FullyQualifiedName~.Tests.Unit."
 ```
 
 ### 統合テスト
 
 統合テストはNotionのAPIを実際に叩くため、User Secretsの設定が必要です。
+`ExportPagesAsync_FullFlow_CreatesMarkdownFiles` はNotionのページを更新するので、テスト用のデータベースを指定してください。
 
 ```bash
-cd tests
-dotnet user-secrets set "Notion:AuthToken" "secret_xxx"
-dotnet user-secrets set "Notion:DatabaseId" "xxx"
-dotnet test --filter "Category=Integration"
+dotnet user-secrets set "Notion:AuthToken" "secret_xxx" --project tests
+dotnet user-secrets set "Notion:DatabaseId" "xxx" --project tests
+dotnet test --filter "FullyQualifiedName~.Tests.Integration."
 ```
 
 ## ライセンス

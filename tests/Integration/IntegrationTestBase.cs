@@ -46,13 +46,13 @@ public abstract class IntegrationTestBase
     }
 
     /// <summary>
-    /// テスト出力先のScribanテンプレートを構築します。
+    /// テスト出力先のパステンプレートを構築します。
     /// articles ベースディレクトリの下に YYYY/MM/スラッグ 形式で出力します。
     /// </summary>
     private static string BuildOutputDirectoryPathTemplate()
     {
         var articlesBase = GetArticlesBaseDirectory();
-        // パス区切りを / に統一してScribanテンプレートに埋め込む
+        // パス区切りを / に統一してテンプレートに埋め込む
         var normalizedBase = articlesBase.Replace('\\', '/');
         return $"{normalizedBase}/{{{{ publish | date.to_string '%Y' }}}}/{{{{ publish | date.to_string '%m' }}}}/{{{{ slug }}}}";
     }
@@ -61,12 +61,12 @@ public abstract class IntegrationTestBase
     /// テスト出力先のベースディレクトリ（tests/Integration/articles/）を返します。
     /// </summary>
     /// <remarks>
-    /// AppContext.BaseDirectory は bin/Debug/net8.0/ なので、
+    /// AppContext.BaseDirectory は bin/Debug/net10.0/ なので、
     /// 3階層上がると tests/Integration/、その下の articles/ を使用します。
     /// </remarks>
     internal static string GetArticlesBaseDirectory()
     {
-        // bin/Debug/net8.0/ → ../../.. → tests/Integration/
+        // bin/Debug/net10.0/ → ../../.. → tests/Integration/
         return Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Integration", "articles"));
     }

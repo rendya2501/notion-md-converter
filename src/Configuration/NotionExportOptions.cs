@@ -22,7 +22,7 @@ public class NotionExportOptions
     /// 出力ディレクトリのパステンプレート
     /// </summary>
     /// <remarks>
-    /// Scribanテンプレート構文を使用します。例: output/{{publish|date.to_string('%Y/%m')}}/{{slug}}
+    /// {{ }} で変数を埋め込みます。例: output/{{publish|date.to_string('%Y/%m')}}/{{slug}}
     /// </remarks>
     public string OutputDirectoryPathTemplate { get; set; } = string.Empty;
 }
