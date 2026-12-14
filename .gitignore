@@ -492,3 +492,5 @@ launchSettings.json
 # tests/.gitignore の場合
 # 統合テスト出力
 tests/Integration/articles/
+
+src/secrets.json

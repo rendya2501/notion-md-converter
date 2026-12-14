@@ -1,4 +1,3 @@
-# 配置先: .github/workflows/ci.yml
 name: CI
 
 on:
@@ -20,7 +19,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       # 統合テストは Notion の認証情報が必要なので、ユニットテストだけ実行する
       - name: Test

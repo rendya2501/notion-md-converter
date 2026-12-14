@@ -5,7 +5,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。
 ## プロジェクト概要
 
 NotionデータベースのページをZenn向けMarkdownファイルとしてエクスポートするGitHub Actionsツールです。  
-.NET 8 / C# で実装されており、ETLパイプライン（Pipes and Filters パターン）を採用しています。  
+.NET 10 / C# で実装されており、ETLパイプライン（Pipes and Filters パターン）を採用しています。  
 
 ```txt
 Notion API → [Extract] → [Transform] → [Load] → Markdownファイル

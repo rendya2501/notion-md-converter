@@ -112,7 +112,7 @@ jobs:
 
 ### output_directory_path_template の書き方
 
-[Scriban](https://github.com/scriban/scriban) テンプレート構文を使用します。
+`{{ }}`で変数を埋め込みます。日付書式は %Y %y %m %d %H %M %S に対応しています。
 
 ```txt
 利用可能な変数:
@@ -137,7 +137,7 @@ jobs:
 
 ### 必要環境
 
-- .NET 8.0 SDK
+- .NET 10.0 SDK
 
 ### セットアップ
 

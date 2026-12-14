@@ -36,7 +36,7 @@ src/
 │   │                            # (MarkdownBlockUtils, MarkdownInlineUtils, MarkdownListUtils, MarkdownRichTextUtils)
 │   ├── BlockTransformDispatcher.cs  # ブロック種別に応じてStrategyを呼び出す
 │   ├── MarkdownLinkReplacer.cs  # Markdown内のダウンロードリンクをローカルファイル名に置換
-│   ├── OutputPathBuilder.cs     # Scribanテンプレートから出力ディレクトリパスを組み立て
+│   ├── OutputPathBuilder.cs     # テンプレートから出力ディレクトリパスを組み立て
 │   └── NotionPageTransformer.cs # Transformステージのエントリーポイント
 │
 ├── Load/                        # Loadステージ: Markdownファイルの書き出し

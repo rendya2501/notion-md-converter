@@ -67,7 +67,7 @@ public class MarkdownRichTextUtilsTests
         bool underline = false,
         bool isCode = false,
         string? href = null,
-        Color color = Color.Default)
+        Color? color = null)
     {
         return new RichTextText
         {
@@ -80,7 +80,7 @@ public class MarkdownRichTextUtilsTests
                 IsStrikeThrough = strikethrough,
                 IsUnderline = underline,
                 IsCode = isCode,
-                Color = color
+                Color = color ?? Color.Default
             },
             Href = href
         };

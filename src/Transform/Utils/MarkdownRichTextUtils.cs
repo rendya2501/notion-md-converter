@@ -73,7 +73,7 @@ public static class MarkdownRichTextUtils
                 markdown = MarkdownInlineUtils.Underline(markdown);
             }
 
-            if (text.Annotations.Color is not Color.Default && enableAnnotations.Color)
+            if (text.Annotations.Color != Color.Default && enableAnnotations.Color)
             {
                 markdown = MarkdownInlineUtils.Color(markdown, text.Annotations.Color, colorMap);
             }
