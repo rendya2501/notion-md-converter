@@ -78,6 +78,10 @@ on:
 permissions:
   contents: write  # エクスポート結果を push するために必要
 
+concurrency:
+  group: notion-export  # 同時実行による push の競合を防ぐ
+  cancel-in-progress: false
+
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -87,21 +91,31 @@ jobs:
 
       - name: Export Notion pages
         id: notion-export
-        uses: rendya2501/notion-md-converter@v1.0.0
+        uses: rendya2501/notion-md-converter@v1.1.0
         with:
           notion_auth_token: ${{ secrets.NOTION_AUTH_TOKEN }}
           notion_database_id: ${{ secrets.NOTION_DATABASE_ID }}
           output_directory_path_template: "articles/{{ publish | date.to_string '%Y' }}/{{ publish | date.to_string '%m' }}/{{ slug }}"
 
       - name: Commit and push
-        if: steps.notion-export.outputs.exported_count != '0'
+        # 一部のページが失敗しても、成功した分はコミットする
+        if: ${{ !cancelled() && steps.notion-export.outputs.exported_count > 0 }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "chore: export notion pages"
+          git diff --cached --quiet || git commit -m "chore: export notion pages"
+          git pull --rebase
           git push
 ```
+
+### 失敗したときの動き
+
+- 1ページの変換に失敗しても、残りのページの処理は続けます。
+- 失敗したページが1件でもあると、エクスポートのステップは失敗（赤）になります。
+- 失敗したページはNotion側が `Queued` のまま残るので、次回の実行でもう一度処理されます。
+- 成功したページは書き出し済みなので、コミットのステップには `!cancelled()` を付けます。エクスポートが失敗しても、成功した分はコミットされます。
+- `git push` に失敗した場合、Notion側は `Published` になっていますが、リポジトリには入っていません。Notionで該当ページを `Queued` に戻して、再実行してください。
 
 ## 入力パラメータ
 
@@ -130,7 +144,7 @@ jobs:
 
 | アウトプット名   | 説明                         |
 | ---------------- | ---------------------------- |
-| `exported_count` | エクスポートに成功したページ数 |
+| `exported_count` | 書き出したページ数（一部のページが失敗した場合も出力されます） |
 
 エクスポートされた各ページは `{output_directory}/index.md` として書き出されます。
 

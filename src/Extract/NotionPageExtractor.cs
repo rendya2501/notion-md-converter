@@ -15,12 +15,18 @@ public class NotionPageExtractor(
     ILogger<NotionPageExtractor> _logger)
 {
     /// <summary>
+    /// 直近の実行で抽出に失敗したページ数。
+    /// </summary>
+    public int FailureCount { get; private set; }
+
+    /// <summary>
     /// 指定データベースから公開対象ページを取得し、ブロックツリーを付与して返します。
     /// </summary>
     /// <param name="databaseId">取得対象のNotionデータベースID</param>
     /// <returns>公開対象と判定されたページのリスト</returns>
     public async Task<List<ExtractedPage>> ExtractAsync(string databaseId)
     {
+        FailureCount = 0;
         var pages = await _notionReader.GetPagesForPublishingAsync(databaseId);
         var now = DateTime.UtcNow;
         var result = new List<ExtractedPage>();
@@ -45,6 +51,7 @@ public class NotionPageExtractor(
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Extract失敗: PageId={PageId}", page.Id);
+                FailureCount++;
             }
         }
 

@@ -19,6 +19,11 @@ public class NotionPageLoader(
     ILogger<NotionPageLoader> _logger)
 {
     /// <summary>
+    /// 直近の実行で書き出しまたはステータス更新に失敗したページ数。
+    /// </summary>
+    public int FailureCount { get; private set; }
+
+    /// <summary>
     /// TransformedPageのリストをファイルに書き出し、Notionのプロパティを更新します。
     /// </summary>
     /// <param name="transformedPages">Transformステージの出力リスト</param>
@@ -27,6 +32,7 @@ public class NotionPageLoader(
     {
         var now = DateTime.UtcNow;
         var exportedCount = 0;
+        FailureCount = 0;
 
         foreach (var page in transformedPages)
         {
@@ -43,6 +49,7 @@ public class NotionPageLoader(
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Load失敗: PageId={PageId}", page.PageProperty.PageId);
+                FailureCount++;
                 continue;
             }
 
@@ -55,6 +62,7 @@ public class NotionPageLoader(
                 _logger.LogError(ex,
                     "公開ステータスの更新に失敗しました。次回実行時に再エクスポートされる可能性があります。PageId={PageId}",
                     page.PageProperty.PageId);
+                FailureCount++;
             }
 
             exportedCount++;

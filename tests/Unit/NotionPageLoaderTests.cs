@@ -134,6 +134,7 @@ public class NotionPageLoaderTests : IDisposable
 
         Assert.Equal(1, result);
         Assert.Equal(1, ghUpdater.LastExportedCount);
+        Assert.Equal(1, sut.FailureCount);
     }
 
     [Fact]

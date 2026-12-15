@@ -146,6 +146,7 @@ public class NotionPageExtractorTests
         var result = await sut.ExtractAsync("db-id");
 
         Assert.Empty(result);
+        Assert.Equal(1, sut.FailureCount);
     }
 
     private class ThrowOnFirstCallMapper : IPagePropertyMapper

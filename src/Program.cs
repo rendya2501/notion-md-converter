@@ -10,7 +10,7 @@ using NotionMarkdownConverter.Pipeline;
 if (args.Length != 3)
 {
     Console.Error.WriteLine("Usage: NotionMarkdownConverter <auth_token> <database_id> <output_directory_path_template>");
-    return;
+    return 1;
 }
 
 var options = new NotionExportOptions
@@ -38,4 +38,7 @@ await using var serviceProvider = services.BuildServiceProvider();
 
 // パイプラインサービスの解決と実行
 var pipeline = serviceProvider.GetRequiredService<NotionExportPipeline>();
-await pipeline.RunAsync();
+var failureCount = await pipeline.RunAsync();
+
+// 失敗があれば終了コードを非ゼロにして、GitHub Actions 側で検知できるようにします。
+return failureCount == 0 ? 0 : 1;
