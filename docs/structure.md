@@ -107,6 +107,7 @@ tests/
     ├── NotionPageExtractorTests.cs
     ├── NotionPageTransformerTests.cs    # ゴールデンファイルテスト含む
     ├── NotionPageLoaderTests.cs
+    ├── NotionDeserializationTests.cs
     ├── OutputPathBuilderTests.cs
     ├── MarkdownLinkReplacerTests.cs
     ├── BlockTransformDispatcherTests.cs
