@@ -115,6 +115,37 @@ public class OutputPathBuilderTests
         Assert.Contains("My Article", result);
     }
 
+    // ── テンプレート記法 ──────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("{{publish|date.to_string('%Y/%m')}}/{{slug}}", "2024/03/post")]
+    [InlineData("{{ publish | date.to_string \"%y-%m-%d\" }}", "24-03-05")]
+    [InlineData("{{ publish | date.to_string '%H%M%S' }}", "070809")]
+    public void Build_SupportedSyntax_ExpandsExactly(string template, string expected)
+    {
+        var sut = MakeSut(template);
+        var page = new PageProperty
+        {
+            Slug = "post",
+            PublishedDateTime = new DateTime(2024, 3, 5, 7, 8, 9)
+        };
+
+        Assert.Equal(expected, sut.Build(page));
+    }
+
+    [Theory]
+    [InlineData("{{ slugg }}")]
+    [InlineData("{{ publish }}")]
+    [InlineData("{{ publish | date.to_string '%B' }}")]
+    [InlineData("output/{{slug}")]
+    public void Build_UnsupportedSyntax_ThrowsInvalidOperationException(string template)
+    {
+        var sut = MakeSut(template);
+        var page = new PageProperty { Slug = "post", PublishedDateTime = DateTime.Now };
+
+        Assert.Throws<InvalidOperationException>(() => sut.Build(page));
+    }
+
     // ── 一貫性 ────────────────────────────────────────────────────────
 
     [Fact]

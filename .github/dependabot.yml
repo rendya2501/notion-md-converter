@@ -14,7 +14,7 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # .NET を上げるまで Microsoft.Extensions の major 更新は止める
+      # Microsoft.Extensions の major 更新は、内容を確認して手動で上げる
       - dependency-name: "Microsoft.Extensions.*"
         update-types:
           - "version-update:semver-major"
